@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CCs Barbering — Book & Queue</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CCs Barbering">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --p:#C8A84B;--p2:#A8882B;
+  --bg:#111111;--bg2:#1A1A1A;--bg3:#222222;
+  --bdr:#333333;--bdr2:#2A2A2A;
+  --txt:#F2F2F2;--txt2:#CCCCCC;--mut:#888888;
+  --grn:#2D9B5A;--grn-d:rgba(45,155,90,.15);
+  --red:#D93025;--red-d:rgba(217,48,37,.12);
+  --gold:#C8A84B;--gold-d:rgba(200,168,75,.12);
+}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-size:16px;font-family:'DM Sans',system-ui,sans-serif}
+button{cursor:pointer;font-family:'DM Sans',system-ui,sans-serif}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.on{display:flex}
+
+/* ROLE */
+#roleScreen{align-items:center;justify-content:center;padding:40px 24px;background:var(--bg)}
+.role-wrap{width:100%;max-width:360px}
+.role-head{text-align:center;margin-bottom:32px}
+.brand-circle{width:88px;height:88px;border-radius:50%;border:3px solid var(--gold);margin:0 auto 16px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:var(--gold);letter-spacing:-.05em}
+.role-name{font-size:1.8rem;font-weight:800;color:var(--txt);letter-spacing:-.03em}
+.role-tag{font-size:.68rem;color:var(--mut);margin-top:5px;letter-spacing:.12em;text-transform:uppercase}
+.role-address{font-size:.75rem;color:var(--mut);margin-top:6px}
+.role-cards{margin-top:8px}
+.role-card{display:flex;align-items:center;width:100%;padding:16px 0;border:none;border-bottom:1px solid var(--bdr);background:none;text-align:left;gap:14px;min-height:44px}
+.role-card:first-child{border-top:1px solid var(--bdr)}
+.role-card:active{opacity:.6}
+.rc-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.rc-info{flex:1}
+.rc-name{font-size:.95rem;font-weight:600;color:var(--txt)}
+.rc-desc{font-size:.76rem;color:var(--mut);margin-top:2px}
+.rc-arr{color:var(--bdr);font-size:1.1rem}
+.powered{margin-top:28px;text-align:center}
+.powered-label{font-size:.6rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.powered-brand{font-size:.88rem;font-weight:700;color:var(--mut)}
+.powered-brand span{color:var(--gold)}
+
+/* TOP BAR */
+.top-bar{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:0 20px;height:56px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50}
+.tb-back{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:none;background:none;color:var(--mut)}
+.tb-back svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb-title{flex:1;font-size:.92rem;font-weight:600;color:var(--txt)}
+.tb-basket{position:relative;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:none;background:none}
+.tb-basket svg{width:22px;height:22px;stroke:var(--txt2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bcount{position:absolute;top:6px;right:4px;background:var(--gold);color:#000;border-radius:50%;width:17px;height:17px;font-size:.58rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* MODE SELECT */
+#modeView{display:none;flex-direction:column;min-height:100vh;background:var(--bg)}
+#modeView.on{display:flex}
+.mode-hero{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:32px 24px;text-align:center}
+.mode-logo{width:72px;height:72px;border-radius:50%;border:2px solid var(--gold);margin:0 auto 12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:var(--gold)}
+.mode-name{font-size:1.5rem;font-weight:800;color:var(--txt);letter-spacing:-.02em}
+.mode-tag{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+.mode-body{padding:28px 24px;flex:1}
+.mode-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin-bottom:14px}
+.mode-cards{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+.mode-card{background:var(--bg2);border:1.5px solid var(--bdr);border-radius:12px;padding:18px;cursor:pointer;transition:border-color .15s}
+.mode-card:active{opacity:.8}
+.mc-top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.mc-icon{font-size:1.5rem}
+.mc-name{font-size:1.05rem;font-weight:700;color:var(--txt)}
+.mc-desc{font-size:.78rem;color:var(--mut);line-height:1.5}
+.mc-tag{display:inline-block;background:var(--gold-d);border:1px solid rgba(200,168,75,.2);color:var(--gold);border-radius:4px;padding:2px 8px;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
+.open-hours{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:14px 16px}
+.oh-title{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:10px}
+.oh-row{display:flex;justify-content:space-between;font-size:.78rem;color:var(--txt2);padding:4px 0;border-bottom:1px solid var(--bdr2)}
+.oh-row:last-child{border-bottom:none}
+.oh-row.today .oh-day{color:var(--gold);font-weight:700}
+.oh-row.today .oh-time{color:var(--gold)}
+
+/* BOOKING FLOW */
+#bookingApp{background:var(--bg);flex-direction:column}
+
+/* SERVICE SELECT */
+#serviceView{display:none;background:var(--bg)}
+#serviceView.on{display:block}
+.sv-section{margin-bottom:4px}
+.sv-cat{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);padding:14px 20px 6px}
+.service-item{display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid var(--bdr2);gap:12px;background:var(--bg);cursor:pointer}
+.service-item.sel{background:var(--bg2)}
+.service-item:active{opacity:.8}
+.si-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--bdr);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.service-item.sel .si-check{background:var(--gold);border-color:var(--gold);color:#000;font-size:.7rem;font-weight:700}
+.si-info{flex:1}
+.si-name{font-size:.92rem;font-weight:600;color:var(--txt);margin-bottom:2px}
+.si-duration{font-size:.74rem;color:var(--mut)}
+.si-price{font-size:.92rem;font-weight:700;color:var(--gold)}
+
+/* BARBER SELECT */
+#barberView{display:none;background:var(--bg)}
+#barberView.on{display:block}
+.bv-body{padding:20px}
+.bv-label{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin-bottom:14px}
+.barber-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.barber-card{background:var(--bg2);border:2px solid var(--bdr);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .15s;min-height:44px}
+.barber-card.sel{border-color:var(--gold)}
+.barber-card:active{opacity:.8}
+.bc-avatar{width:48px;height:48px;border-radius:50%;background:var(--bg3);border:2px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.bc-info{flex:1}
+.bc-name{font-size:.92rem;font-weight:600;color:var(--txt)}
+.bc-role{font-size:.72rem;color:var(--mut)}
+.bc-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--bdr);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.barber-card.sel .bc-check{background:var(--gold);border-color:var(--gold);color:#000;font-size:.7rem;font-weight:700}
+
+/* DATE/TIME */
+#datetimeView{display:none;background:var(--bg)}
+#datetimeView.on{display:block}
+.dt-body{padding:20px}
+.dt-label{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin-bottom:12px}
+.date-scroll{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:24px}
+.date-scroll::-webkit-scrollbar{display:none}
+.date-btn{flex-shrink:0;width:58px;padding:10px 6px;border:2px solid var(--bdr);border-radius:10px;background:var(--bg2);text-align:center;min-height:44px;cursor:pointer}
+.date-btn.on{border-color:var(--gold);background:var(--gold-d)}
+.date-day{font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:3px}
+.date-num{font-size:1.2rem;font-weight:700;color:var(--txt)}
+.date-btn.on .date-day,.date-btn.on .date-num{color:var(--gold)}
+.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.time-btn{height:44px;border:1.5px solid var(--bdr);border-radius:8px;background:var(--bg2);font-size:.8rem;font-weight:500;color:var(--txt2);min-height:44px;transition:all .15s}
+.time-btn.on{border-color:var(--gold);background:var(--gold-d);color:var(--gold);font-weight:700}
+
+/* CUSTOMER DETAILS */
+#detailsView{display:none;background:var(--bg);flex-direction:column;min-height:100vh}
+#detailsView.on{display:flex}
+.form-body{padding:24px;flex:1}
+.form-title{font-size:1.2rem;font-weight:700;color:var(--txt);margin-bottom:4px}
+.form-sub{font-size:.82rem;color:var(--mut);margin-bottom:20px;line-height:1.5}
+.booking-summary{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:14px 16px;margin-bottom:20px}
+.bs-row{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--txt2);margin-bottom:7px}
+.bs-row:last-child{margin-bottom:0}
+.bs-icon{font-size:.9rem;width:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:6px}
+.field input{width:100%;height:48px;border:1.5px solid var(--bdr);border-radius:8px;padding:0 14px;font-size:16px;color:var(--txt);background:var(--bg2);outline:none}
+.field input:focus{border-color:var(--gold)}
+.opt-in-wrap{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--bg2);border:1.5px solid var(--bdr);border-radius:10px;margin-bottom:20px;cursor:pointer}
+.opt-check{width:22px;height:22px;border:2px solid var(--bdr);border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s;min-width:22px}
+.opt-check.on{background:var(--gold);border-color:var(--gold);color:#000;font-size:.75rem;font-weight:700}
+.opt-text-head{font-size:.85rem;font-weight:600;color:var(--txt);margin-bottom:3px}
+.opt-text-body{font-size:.72rem;color:var(--mut);line-height:1.4}
+.form-foot{padding:16px 24px;padding-bottom:calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--bdr);background:var(--bg2)}
+
+/* PAY */
+#payView{display:none;background:var(--bg);flex-direction:column;min-height:100vh}
+#payView.on{display:flex}
+.pay-body{padding:24px;flex:1}
+.pay-title{font-size:1.2rem;font-weight:700;color:var(--txt);margin-bottom:6px}
+.pay-sub{font-size:.82rem;color:var(--mut);margin-bottom:20px;line-height:1.5}
+.pay-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:16px;margin-bottom:16px}
+.pc-label{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:12px}
+.pc-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:.82rem;color:var(--txt2)}
+.pc-row:last-child{margin-bottom:0}
+.pc-icon{font-size:.9rem;width:20px}
+.stripe-card{background:var(--bg2);border:1.5px solid var(--bdr);border-radius:10px;padding:18px;margin-bottom:16px}
+.stripe-hdr{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.stripe-badge{font-size:.65rem;font-weight:700;letter-spacing:.04em;color:#635BFF;background:rgba(99,91,255,.1);border-radius:4px;padding:3px 8px}
+.stripe-secure{font-size:.68rem;color:var(--mut)}
+.s-field{margin-bottom:12px}
+.s-field label{display:block;font-size:.68rem;color:var(--mut);margin-bottom:5px;font-weight:500}
+.s-field input{width:100%;height:46px;border:1.5px solid var(--bdr);border-radius:6px;padding:0 12px;font-size:16px;color:var(--txt);background:var(--bg3);outline:none}
+.s-field input:focus{border-color:#635BFF}
+.s-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay-foot{padding:16px 24px;padding-bottom:calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--bdr);background:var(--bg2);display:flex;align-items:center;gap:14px}
+.pf-total .pf-label{font-size:.7rem;color:var(--mut)}
+.pf-total .pf-val{font-size:1.2rem;font-weight:700;color:var(--txt)}
+.btn-place{flex:1;height:52px;background:var(--gold);color:#000;border:none;border-radius:8px;font-size:.92rem;font-weight:700;min-height:44px}
+.btn-place:active{opacity:.8}
+
+/* CONFIRM */
+#confirmView{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center;background:var(--bg)}
+#confirmView.on{display:flex}
+.cv-icon{width:64px;height:64px;border-radius:50%;background:var(--grn-d);border:2px solid var(--grn);display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.cv-icon svg{width:28px;height:28px;stroke:var(--grn);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.cv-title{font-size:1.5rem;font-weight:800;color:var(--txt);margin-bottom:8px;letter-spacing:-.02em}
+.cv-sub{font-size:.85rem;color:var(--mut);margin-bottom:28px;line-height:1.6;max-width:280px}
+.cv-cards{display:flex;gap:10px;margin-bottom:24px;width:100%;max-width:320px}
+.cv-card{flex:1;background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:14px 10px;text-align:center}
+.cv-card-lbl{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:6px}
+.cv-card-val{font-size:1.1rem;font-weight:800;color:var(--gold);line-height:1.2}
+.cv-card-sub{font-size:.68rem;color:var(--mut);margin-top:3px}
+.btn-new{height:52px;width:200px;background:var(--gold);color:#000;border:none;border-radius:8px;font-size:.92rem;font-weight:700}
+
+/* QUEUE FLOW */
+#queueApp{background:var(--bg);flex-direction:column}
+#queueLanding{display:none;flex-direction:column;min-height:100vh;background:var(--bg)}
+#queueLanding.on{display:flex}
+.ql-hero{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:32px 24px;text-align:center;padding-top:calc(32px + env(safe-area-inset-top))}
+.ql-logo{width:72px;height:72px;border-radius:50%;border:2px solid var(--gold);margin:0 auto 12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:var(--gold)}
+.ql-name{font-size:1.5rem;font-weight:800;color:var(--txt);letter-spacing:-.02em}
+.ql-tag{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+.live-wait{background:var(--gold-d);border:1px solid rgba(200,168,75,.2);border-radius:10px;padding:14px 16px;margin:0 24px 20px;display:flex;align-items:center;gap:14px;margin-top:20px}
+.lw-num{font-size:2rem;font-weight:800;color:var(--gold);min-width:36px}
+.lw-label{font-size:.82rem;color:var(--txt2)}
+.lw-wait{font-size:.72rem;color:var(--mut);margin-top:2px}
+.ql-body{padding:0 24px 32px;flex:1}
+.ql-form-label{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin-bottom:12px;display:block}
+.ql-field{margin-bottom:14px}
+.ql-field label{display:block;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:6px}
+.ql-field input{width:100%;height:48px;border:1.5px solid var(--bdr);border-radius:8px;padding:0 14px;font-size:16px;color:var(--txt);background:var(--bg2);outline:none}
+.ql-field input:focus{border-color:var(--gold)}
+.ql-service-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.ql-svc-btn{height:48px;border:1.5px solid var(--bdr);border-radius:8px;background:var(--bg2);font-size:.8rem;font-weight:500;color:var(--txt2);min-height:44px}
+.ql-svc-btn.on{border-color:var(--gold);background:var(--gold-d);color:var(--gold);font-weight:700}
+.ql-opt-in{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--bg2);border:1.5px solid var(--bdr);border-radius:10px;margin-bottom:20px;cursor:pointer}
+.qoi-check{width:22px;height:22px;border:2px solid var(--bdr);border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;min-width:22px}
+.qoi-check.on{background:var(--gold);border-color:var(--gold);color:#000;font-size:.75rem;font-weight:700}
+.qoi-text{font-size:.78rem;color:var(--mut);line-height:1.4}
+.qoi-text strong{color:var(--txt2);font-weight:600}
+
+/* QUEUE POSITION */
+#queuePosition{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center;background:var(--bg)}
+#queuePosition.on{display:flex}
+.qp-shop{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin-bottom:20px}
+.qp-circle{width:120px;height:120px;border-radius:50%;border:3px solid var(--gold);background:var(--gold-d);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 20px}
+.qp-pos{font-size:3rem;font-weight:800;color:var(--gold);line-height:1}
+.qp-pos-label{font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-top:2px}
+.qp-name{font-size:1.1rem;font-weight:700;color:var(--txt);margin-bottom:6px}
+.qp-wait{font-size:.85rem;color:var(--mut);margin-bottom:28px}
+.qp-detail{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:14px 16px;width:100%;max-width:280px;margin-bottom:20px}
+.qp-d-row{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--bdr2)}
+.qp-d-row:last-child{border-bottom:none}
+.qp-d-label{color:var(--mut)}
+.qp-d-val{font-weight:600;color:var(--txt)}
+.qp-sms{background:var(--grn-d);border:1px solid rgba(45,155,90,.25);border-radius:8px;padding:10px 14px;font-size:.78rem;color:var(--grn);font-weight:500;max-width:280px;margin-bottom:24px}
+.btn-leave{height:44px;padding:0 24px;background:none;border:1.5px solid var(--bdr);border-radius:8px;font-size:.82rem;font-weight:600;color:var(--mut)}
+
+/* ADMIN */
+#adminApp{background:var(--bg);flex-direction:column}
+.admin-bar{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}
+.ab-brand{font-size:.88rem;font-weight:700;color:var(--txt)}
+.ab-brand span{color:var(--gold)}
+.ab-sw{background:var(--bg3);border:1px solid var(--bdr);border-radius:6px;padding:7px 12px;font-size:.72rem;font-weight:500;color:var(--mut);min-height:44px}
+.admin-nav{display:flex;background:var(--bg2);border-bottom:1px solid var(--bdr)}
+.an-tab{flex:1;height:48px;border:none;background:none;color:var(--mut);font-size:.78rem;font-weight:500;border-bottom:2px solid transparent;min-height:44px}
+.an-tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+.admin-body{flex:1;overflow-y:auto;padding:16px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.stat-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:14px}
+.sc-val{font-size:1.6rem;font-weight:700;color:var(--gold);letter-spacing:-.02em}
+.sc-lbl{font-size:.64rem;color:var(--mut);margin-top:3px;text-transform:uppercase;letter-spacing:.07em}
+.queue-live{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:14px;margin-bottom:12px}
+.ql-live-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ql-live-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}
+.ql-live-count{font-size:.72rem;color:var(--mut)}
+.queue-person{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr2);gap:12px}
+.queue-person:last-child{border-bottom:none}
+.qp-num{width:28px;height:28px;border-radius:50%;background:var(--gold-d);border:1px solid rgba(200,168,75,.3);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--gold);flex-shrink:0}
+.qp-info{flex:1;font-size:.8rem}
+.qp-pname{font-weight:600;color:var(--txt)}
+.qp-psvc{color:var(--mut);margin-top:1px}
+.qp-time-badge{font-size:.68rem;color:var(--mut);background:var(--bg3);border-radius:4px;padding:2px 7px}
+.qp-actions{display:flex;gap:6px}
+.qp-btn{height:32px;padding:0 10px;border:none;border-radius:5px;font-size:.7rem;font-weight:600;min-height:32px}
+.qp-btn-next{background:var(--gold);color:#000}
+.qp-btn-rm{background:var(--bg3);color:var(--mut);border:1px solid var(--bdr)}
+.appt-item{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:12px 14px;margin-bottom:6px}
+.ai-head{display:flex;justify-content:space-between;margin-bottom:4px}
+.ai-name{font-size:.85rem;font-weight:600;color:var(--txt)}
+.ai-time{font-size:.72rem;color:var(--gold);font-weight:600}
+.ai-detail{font-size:.74rem;color:var(--mut)}
+.ai-status{display:inline-block;border-radius:4px;padding:2px 8px;font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-top:5px}
+.ai-status.confirmed{background:var(--grn-d);color:var(--grn)}
+.ai-status.completed{background:var(--bg3);color:var(--mut)}
+.cust-item{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:12px 14px;margin-bottom:6px}
+.ci-name{font-size:.88rem;font-weight:600;color:var(--txt);margin-bottom:2px}
+.ci-detail{font-size:.74rem;color:var(--mut)}
+.ci-opt{display:inline-block;background:var(--grn-d);border-radius:4px;padding:2px 7px;font-size:.6rem;font-weight:700;color:var(--grn);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.mktg-locked{text-align:center;padding:60px 24px}
+.ml-icon{font-size:3rem;margin-bottom:16px}
+.ml-title{font-size:1.1rem;font-weight:700;color:var(--txt);margin-bottom:8px}
+.ml-desc{font-size:.82rem;color:var(--mut);line-height:1.6;margin-bottom:20px;max-width:280px;margin-left:auto;margin-right:auto}
+.ml-badge{display:inline-block;background:var(--gold-d);border:1px solid rgba(200,168,75,.3);color:var(--gold);border-radius:20px;padding:6px 20px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+
+/* UTILS */
+.btn-full{width:100%;height:52px;background:var(--gold);color:#000;border:none;border-radius:8px;font-size:.92rem;font-weight:700;min-height:44px}
+.btn-full:active{opacity:.8}
+.btn-full.dim{opacity:.4}
+.sw-btn{position:fixed;bottom:28px;right:20px;z-index:999;background:var(--bg2);color:var(--txt2);border:1px solid var(--bdr);border-radius:20px;padding:10px 18px;font-size:.75rem;font-weight:600;display:none;letter-spacing:.01em}
+.sw-btn.on{display:block}
+</style>
+</head>
+<body>
+
+<!-- ROLE SELECT -->
+<div class="screen on" id="roleScreen">
+  <div class="role-wrap">
+    <div class="role-head">
+      <div class="brand-circle">CC</div>
+      <div class="role-name">CCs Barbering</div>
+      <div class="role-tag">Hartlepool · Est. 2015</div>
+      <div class="role-address">📍 Stranton, Hartlepool</div>
+    </div>
+    <div class="role-cards">
+      <button class="role-card" onclick="showMode()">
+        <div class="rc-icon" style="background:rgba(200,168,75,.08)">✂️</div>
+        <div class="rc-info"><div class="rc-name">Book an appointment</div><div class="rc-desc">Choose your service, barber and time</div></div>
+        <div class="rc-arr">›</div>
+      </button>
+      <button class="role-card" onclick="showQueueLanding()">
+        <div class="rc-icon" style="background:rgba(45,155,90,.08)">🎫</div>
+        <div class="rc-info"><div class="rc-name">Join the walk-in queue</div><div class="rc-desc">Get an estimated wait time and go free</div></div>
+        <div class="rc-arr">›</div>
+      </button>
+      <button class="role-card" onclick="showAdmin()">
+        <div class="rc-icon" style="background:var(--bg2)">⚙️</div>
+        <div class="rc-info"><div class="rc-name">Staff panel</div><div class="rc-desc">Queue, appointments, customers</div></div>
+        <div class="rc-arr">›</div>
+      </button>
+    </div>
+    <div class="powered"><div class="powered-label">Powered by</div><div class="powered-brand">LaunchServe <span>Book</span></div></div>
+  </div>
+</div>
+
+<!-- BOOKING APP -->
+<div class="screen" id="bookingApp">
+  <div class="top-bar" id="bookTopBar" style="display:none">
+    <button class="tb-back" onclick="bookBack()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="tb-title" id="bookTitle"></div>
+    <div style="min-width:44px"></div>
+  </div>
+
+  <!-- SERVICE -->
+  <div id="serviceView">
+    <div class="sv-cat">Haircuts</div>
+    <div id="haircutItems"></div>
+    <div class="sv-cat">Beard</div>
+    <div id="beardItems"></div>
+    <div class="sv-cat">Packages</div>
+    <div id="packageItems"></div>
+    <div style="padding:20px">
+      <button class="btn-full" id="btnServiceNext" onclick="goBookView('barberView')" style="opacity:.4" disabled>Choose barber →</button>
+    </div>
+  </div>
+
+  <!-- BARBER -->
+  <div id="barberView">
+    <div class="bv-body">
+      <div class="bv-label">Who would you like?</div>
+      <div class="barber-grid" id="barberGrid"></div>
+      <button class="btn-full" id="btnBarberNext" onclick="goBookView('datetimeView')" style="opacity:.4" disabled>Choose date & time →</button>
+    </div>
+  </div>
+
+  <!-- DATE/TIME -->
+  <div id="datetimeView">
+    <div class="dt-body">
+      <div class="dt-label">Select a date</div>
+      <div class="date-scroll" id="dateScroll"></div>
+      <div class="dt-label">Available times</div>
+      <div class="time-grid" id="timeGrid"></div>
+      <button class="btn-full" id="btnDateNext" onclick="goBookView('detailsView')" style="opacity:.4;margin-top:8px" disabled>Your details →</button>
+    </div>
+  </div>
+
+  <!-- DETAILS -->
+  <div id="detailsView">
+    <div class="form-body">
+      <div class="form-title">Your details</div>
+      <div class="form-sub">We'll send your confirmation and a reminder before your appointment.</div>
+      <div class="booking-summary" id="bookSummary"></div>
+      <div class="field"><label>Your name</label><input type="text" id="custName" placeholder="First and last name" autocomplete="name"></div>
+      <div class="field"><label>Mobile number</label><input type="tel" id="custMobile" placeholder="07700 000000" autocomplete="tel"></div>
+      <div class="field"><label>Email <span style="font-weight:400;color:var(--mut)">(optional)</span></label><input type="email" id="custEmail" placeholder="your@email.com" autocomplete="email"></div>
+      <div class="opt-in-wrap" onclick="toggleOptIn()">
+        <div class="opt-check" id="optCheck"></div>
+        <div>
+          <div class="opt-text-head">📣 Deals &amp; availability alerts</div>
+          <div class="opt-text-body">Get exclusive deals, last-minute slots, and new barber announcements from CCs. Opt out any time.</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-foot"><button class="btn-full" onclick="goPayView()">Pay to confirm →</button></div>
+  </div>
+
+  <!-- PAY -->
+  <div id="payView">
+    <div class="pay-body">
+      <div class="pay-title">Secure payment</div>
+      <div class="pay-sub">Pay now to lock in your slot.</div>
+      <div class="pay-card">
+        <div class="pc-label">Booking summary</div>
+        <div id="paySummary"></div>
+      </div>
+      <div class="stripe-card">
+        <div class="stripe-hdr"><div class="stripe-badge">stripe</div><div class="stripe-secure">🔒 Encrypted &amp; secure</div></div>
+        <div class="s-field"><label>Card number</label><input type="text" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)"></div>
+        <div class="s-row2">
+          <div class="s-field"><label>Expiry</label><input type="text" placeholder="MM / YY" maxlength="7" oninput="fmtExp(this)"></div>
+          <div class="s-field"><label>CVC</label><input type="text" placeholder="•••" maxlength="3"></div>
+        </div>
+        <div class="s-field"><label>Name on card</label><input type="text" placeholder="As it appears on your card"></div>
+      </div>
+    </div>
+    <div class="pay-foot">
+      <div class="pf-total"><div class="pf-label">Total</div><div class="pf-val" id="pfTotal">£0</div></div>
+      <button class="btn-place" onclick="placeBooking()">Pay now →</button>
+    </div>
+  </div>
+
+  <!-- CONFIRM -->
+  <div id="confirmView">
+    <div class="cv-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="cv-title">Booked! ✂️</div>
+    <div class="cv-sub" id="cvSub">Your appointment is confirmed. See you soon.</div>
+    <div class="cv-cards">
+      <div class="cv-card"><div class="cv-card-lbl">Reference</div><div class="cv-card-val" id="cvRef">—</div><div class="cv-card-sub">Check-in with this</div></div>
+      <div class="cv-card"><div class="cv-card-lbl">Your slot</div><div class="cv-card-val" id="cvSlot" style="font-size:.82rem">—</div><div class="cv-card-sub" id="cvBarber">—</div></div>
+    </div>
+    <div style="font-size:.78rem;color:var(--mut);margin-bottom:24px;max-width:260px;text-align:center">📍 Stranton, Hartlepool<br>We'll text you a reminder the morning of your appointment.</div>
+    <button class="btn-new" onclick="resetBooking()">Done</button>
+  </div>
+</div>
+
+<!-- QUEUE APP -->
+<div class="screen" id="queueApp">
+
+  <!-- QUEUE LANDING -->
+  <div id="queueLanding">
+    <div class="ql-hero">
+      <div class="ql-logo">CC</div>
+      <div class="ql-name">CCs Barbering</div>
+      <div class="ql-tag">Walk-in Queue</div>
+    </div>
+    <div class="live-wait">
+      <div class="lw-num" id="queueCount">3</div>
+      <div><div class="lw-label">People ahead of you right now</div><div class="lw-wait" id="queueWait">~25 mins estimated wait</div></div>
+    </div>
+    <div class="ql-body">
+      <span class="ql-form-label">Join the queue — we'll text you when you're up</span>
+      <div class="ql-field"><label>Your name</label><input type="text" id="qName" placeholder="First name" autocomplete="given-name"></div>
+      <div class="ql-field"><label>Mobile number</label><input type="tel" id="qMobile" placeholder="07700 000000" autocomplete="tel"></div>
+      <div class="dt-label" style="margin-bottom:10px">What are you in for?</div>
+      <div class="ql-service-grid" id="qServiceGrid"></div>
+      <div class="ql-opt-in" onclick="toggleQOptIn()">
+        <div class="qoi-check" id="qOptCheck"></div>
+        <div class="qoi-text"><strong>📣 Deals &amp; availability alerts</strong><br>Get exclusive offers from CCs by text. Opt out any time.</div>
+      </div>
+      <button class="btn-full" onclick="joinQueue()">Join queue →</button>
+    </div>
+  </div>
+
+  <!-- QUEUE POSITION -->
+  <div id="queuePosition">
+    <div class="qp-shop">CCs Barbering · Walk-in Queue</div>
+    <div class="qp-circle">
+      <div class="qp-pos" id="qPos">3</div>
+      <div class="qp-pos-label">in queue</div>
+    </div>
+    <div class="qp-name" id="qPosName">—</div>
+    <div class="qp-wait" id="qPosWait">Estimated wait: ~25 minutes</div>
+    <div class="qp-detail">
+      <div class="qp-d-row"><span class="qp-d-label">Service</span><span class="qp-d-val" id="qPosSvc">—</span></div>
+      <div class="qp-d-row"><span class="qp-d-label">Joined at</span><span class="qp-d-val" id="qPosTime">—</span></div>
+      <div class="qp-d-row"><span class="qp-d-label">Queue ref</span><span class="qp-d-val" id="qPosRef">—</span></div>
+    </div>
+    <div class="qp-sms">📱 We'll text <span id="qPosMob">—</span> when you're 2 people away. You can wait anywhere.</div>
+    <button class="btn-leave" onclick="leaveQueue()">Leave queue</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="screen" id="adminApp">
+  <div class="admin-bar">
+    <div class="ab-brand">CCs <span>Panel</span></div>
+    <button class="ab-sw" onclick="goRoles()">Switch view</button>
+  </div>
+  <div class="admin-nav">
+    <button class="an-tab on" onclick="adminTab('queue')">Queue</button>
+    <button class="an-tab" onclick="adminTab('bookings')">Bookings</button>
+    <button class="an-tab" onclick="adminTab('customers')">Customers</button>
+    <button class="an-tab" onclick="adminTab('marketing')">Marketing</button>
+  </div>
+  <div class="admin-body" id="adminBody"></div>
+</div>
+
+<button class="sw-btn" id="swBtn" onclick="goRoles()">Switch view</button>
+
+<script>
+const SB_URL='https://coiwwbroycaznkmhevde.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNvaXd3YnJveWNhem5rbWhldmRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5NzIwMjksImV4cCI6MjA5OTU0ODAyOX0.r-k8RjKqouqjekvEXSMKzJykKbtgpGLMZQXcXhAmRW8';
+const VENUE='ccs-barbering';
+
+async function sbq(m,p,b){
+  const h={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};
+  if(m==='POST')h['Prefer']='return=representation';
+  const r=await fetch(SB_URL+p,{method:m,headers:h,body:b?JSON.stringify(b):undefined});
+  if(r.status===204)return null;
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+
+// SERVICES
+const SERVICES={
+  haircuts:[
+    {id:1,name:'Gents Cut',duration:'30 min',price:14},
+    {id:2,name:'Skin Fade',duration:'45 min',price:16},
+    {id:3,name:'Taper Fade',duration:'45 min',price:16},
+    {id:4,name:'Buzz Cut',duration:'20 min',price:10},
+    {id:5,name:'Kids Cut (under 12)',duration:'20 min',price:9},
+    {id:6,name:'Student Cut',duration:'30 min',price:12},
+  ],
+  beard:[
+    {id:10,name:'Beard Trim & Shape',duration:'20 min',price:8},
+    {id:11,name:'Hot Towel Shave',duration:'30 min',price:15},
+    {id:12,name:'Beard Sculpt',duration:'30 min',price:12},
+  ],
+  packages:[
+    {id:20,name:'Cut & Beard Combo',duration:'50 min',price:20},
+    {id:21,name:'Fade & Beard',duration:'60 min',price:22},
+    {id:22,name:'Full Groom (cut + hot towel)',duration:'60 min',price:26},
+  ],
+};
+
+const BARBERS=[
+  {id:1,name:'Connor',role:'Senior Barber · 8 years',emoji:'✂️'},
+  {id:2,name:'Jay',role:'Barber · 4 years',emoji:'💈'},
+  {id:3,name:'Marcus',role:'Barber · 2 years',emoji:'✂️'},
+  {id:4,name:'No preference',role:'Next available barber',emoji:'🎲'},
+];
+
+const Q_SERVICES=['Gents Cut','Skin Fade','Beard Trim','Kids Cut','Other'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SLOTS=['9:00am','9:30am','10:00am','10:30am','11:00am','11:30am','12:00pm','12:30pm','1:00pm','1:30pm','2:00pm','2:30pm','3:00pm','3:30pm','4:00pm','4:30pm'];
+
+// STATE
+let selService=null,selBarber=null,selDate=null,selTime=null,optIn=false;
+let qOptIn=false,qSelSvc=null;
+let stInterval=null;
+
+// ROUTING
+function goRoles(){if(stInterval){clearInterval(stInterval);stInterval=null;}setScreen('roleScreen');}
+function showMode(){setScreen('bookingApp');goBookView('serviceView');buildServices();}
+function showQueueLanding(){setScreen('queueApp');document.getElementById('queueLanding').classList.add('on');document.getElementById('queuePosition').classList.remove('on');buildQServices();refreshLiveCount();}
+function showAdmin(){setScreen('adminApp');loadAdminTab('queue');}
+
+function setScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.getElementById('swBtn').className='sw-btn'+(id!=='roleScreen'?' on':'');
+}
+
+const BOOK_VIEWS=['serviceView','barberView','datetimeView','detailsView','payView','confirmView'];
+function goBookView(id){
+  BOOK_VIEWS.forEach(v=>document.getElementById(v).classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  const bar=document.getElementById('bookTopBar');
+  const noBar=['confirmView'];
+  bar.style.display=noBar.includes(id)?'none':'flex';
+  const titles={serviceView:'Choose service',barberView:'Choose barber',datetimeView:'Choose date & time',detailsView:'Your details',payView:'Payment'};
+  if(titles[id])document.getElementById('bookTitle').textContent=titles[id];
+}
+
+function bookBack(){
+  const cur=BOOK_VIEWS.find(v=>document.getElementById(v).classList.contains('on'));
+  const i=BOOK_VIEWS.indexOf(cur);
+  if(i===0)goRoles();
+  else goBookView(BOOK_VIEWS[i-1]);
+}
+
+// BUILD SERVICES
+function buildServices(){
+  ['haircuts','beard','packages'].forEach(cat=>{
+    const containerId={haircuts:'haircutItems',beard:'beardItems',packages:'packageItems'}[cat];
+    const container=document.getElementById(containerId);container.innerHTML='';
+    SERVICES[cat].forEach(svc=>{
+      const div=document.createElement('div');div.className='service-item'+(selService&&selService.id===svc.id?' sel':'');
+      div.innerHTML='<div class="si-check">'+(selService&&selService.id===svc.id?'✓':'')+'</div><div class="si-info"><div class="si-name">'+svc.name+'</div><div class="si-duration">⏱ '+svc.duration+'</div></div><div class="si-price">£'+svc.price+'</div>';
+      div.onclick=()=>{selService=svc;buildServices();const btn=document.getElementById('btnServiceNext');btn.disabled=false;btn.style.opacity='1';};
+      container.appendChild(div);
+    });
+  });
+}
+
+// BUILD BARBERS
+function buildBarbers(){
+  const grid=document.getElementById('barberGrid');grid.innerHTML='';
+  BARBERS.forEach(b=>{
+    const card=document.createElement('div');card.className='barber-card'+(selBarber&&selBarber.id===b.id?' sel':'');
+    card.innerHTML='<div class="bc-avatar">'+b.emoji+'</div><div class="bc-info"><div class="bc-name">'+b.name+'</div><div class="bc-role">'+b.role+'</div></div><div class="bc-check">'+(selBarber&&selBarber.id===b.id?'✓':'')+'</div>';
+    card.onclick=()=>{selBarber=b;buildBarbers();const btn=document.getElementById('btnBarberNext');btn.disabled=false;btn.style.opacity='1';};
+    grid.appendChild(card);
+  });
+}
+
+// BUILD DATES
+function buildDates(){
+  const scroll=document.getElementById('dateScroll');scroll.innerHTML='';
+  const today=new Date();
+  for(let i=1;i<=10;i++){
+    const d=new Date(today);d.setDate(today.getDate()+i);
+    if(d.getDay()===0)continue;
+    const btn=document.createElement('button');btn.className='date-btn'+(selDate&&selDate.toDateString()===d.toDateString()?' on':'');
+    btn.innerHTML='<div class="date-day">'+DAYS[d.getDay()]+'</div><div class="date-num">'+d.getDate()+'</div>';
+    btn.onclick=()=>{selDate=d;selTime=null;buildDates();buildTimes();};
+    scroll.appendChild(btn);
+  }
+}
+
+function buildTimes(){
+  const grid=document.getElementById('timeGrid');grid.innerHTML='';
+  SLOTS.forEach(t=>{
+    const btn=document.createElement('button');btn.className='time-btn'+(selTime===t?' on':'');btn.textContent=t;
+    btn.onclick=()=>{selTime=t;buildTimes();const nb=document.getElementById('btnDateNext');nb.disabled=false;nb.style.opacity='1';};
+    grid.appendChild(btn);
+  });
+}
+
+// Override goBookView to build content
+const origGoBookView=goBookView;
+function goBookView(id){
+  BOOK_VIEWS.forEach(v=>document.getElementById(v).classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  const bar=document.getElementById('bookTopBar');
+  bar.style.display=id==='confirmView'?'none':'flex';
+  const titles={serviceView:'Choose service',barberView:'Choose barber',datetimeView:'Choose date & time',detailsView:'Your details',payView:'Payment'};
+  if(titles[id])document.getElementById('bookTitle').textContent=titles[id];
+  if(id==='barberView')buildBarbers();
+  if(id==='datetimeView'){buildDates();buildTimes();}
+  if(id==='detailsView')buildSummary();
+}
+
+function buildSummary(){
+  const sum=document.getElementById('bookSummary');
+  if(!selService||!selBarber||!selDate||!selTime){sum.innerHTML='';return;}
+  sum.innerHTML='<div class="bs-row"><span class="bs-icon">✂️</span><span>'+selService.name+' · '+selService.duration+'</span></div><div class="bs-row"><span class="bs-icon">👤</span><span>'+selBarber.name+'</span></div><div class="bs-row"><span class="bs-icon">📅</span><span>'+DAYS[selDate.getDay()]+' '+selDate.getDate()+' '+MONTHS[selDate.getMonth()]+' · '+selTime+'</span></div><div class="bs-row"><span class="bs-icon">💷</span><span>£'+selService.price+'</span></div>';
+  document.getElementById('pfTotal').textContent='£'+selService.price;
+  const ps=document.getElementById('paySummary');
+  ps.innerHTML='<div class="pc-row"><span class="pc-icon">✂️</span><span>'+selService.name+'</span></div><div class="pc-row"><span class="pc-icon">👤</span><span>'+selBarber.name+'</span></div><div class="pc-row"><span class="pc-icon">📅</span><span>'+DAYS[selDate.getDay()]+' '+selDate.getDate()+' '+MONTHS[selDate.getMonth()]+' · '+selTime+'</span></div>';
+}
+
+function goPayView(){
+  const name=document.getElementById('custName').value.trim();
+  const mob=document.getElementById('custMobile').value.trim();
+  if(!name){document.getElementById('custName').style.borderColor='var(--red)';document.getElementById('custName').focus();return;}
+  if(!mob){document.getElementById('custMobile').style.borderColor='var(--red)';document.getElementById('custMobile').focus();return;}
+  buildSummary();goBookView('payView');
+}
+
+function toggleOptIn(){optIn=!optIn;const c=document.getElementById('optCheck');c.classList.toggle('on',optIn);c.textContent=optIn?'✓':'';}
+
+async function placeBooking(){
+  const ref='CC'+Math.floor(Math.random()*9000+1000);
+  const name=document.getElementById('custName').value.trim();
+  const mob=document.getElementById('custMobile').value.trim();
+  const email=document.getElementById('custEmail').value.trim();
+  const slotStr=DAYS[selDate.getDay()]+' '+selDate.getDate()+' '+MONTHS[selDate.getMonth()]+' at '+selTime;
+  try{
+    await sbq('POST','/rest/v1/book_appointments',{
+      id:ref,venue:VENUE,
+      customer_name:name,customer_mobile:mob,customer_email:email||null,
+      service_name:selService.name,service_price:selService.price,
+      barber_name:selBarber.name,
+      slot_date:selDate.toISOString().split('T')[0],
+      slot_time:selTime,
+      marketing_opt_in:optIn,status:'confirmed'
+    });
+  }catch(e){console.error(e);}
+  document.getElementById('cvRef').textContent=ref;
+  document.getElementById('cvSlot').textContent=selTime+' · '+selDate.getDate()+' '+MONTHS[selDate.getMonth()];
+  document.getElementById('cvBarber').textContent='with '+selBarber.name;
+  document.getElementById('cvSub').textContent='See you '+DAYS[selDate.getDay()]+' at '+selTime+', '+name+'. Check-in with ref '+ref+'.';
+  goBookView('confirmView');
+}
+
+function resetBooking(){selService=null;selBarber=null;selDate=null;selTime=null;optIn=false;document.getElementById('optCheck').classList.remove('on');document.getElementById('optCheck').textContent='';goRoles();}
+
+function fmtCard(el){let v=el.value.replace(/\D/g,'').substring(0,16);el.value=v.replace(/(.{4})/g,'$1 ').trim();}
+function fmtExp(el){let v=el.value.replace(/\D/g,'').substring(0,4);if(v.length>=2)v=v.substring(0,2)+' / '+v.substring(2);el.value=v;}
+
+// QUEUE
+function buildQServices(){
+  const grid=document.getElementById('qServiceGrid');grid.innerHTML='';
+  Q_SERVICES.forEach(s=>{
+    const btn=document.createElement('button');btn.className='ql-svc-btn'+(qSelSvc===s?' on':'');btn.textContent=s;
+    btn.onclick=()=>{qSelSvc=s;buildQServices();};
+    grid.appendChild(btn);
+  });
+}
+
+function toggleQOptIn(){qOptIn=!qOptIn;const c=document.getElementById('qOptCheck');c.classList.toggle('on',qOptIn);c.textContent=qOptIn?'✓':'';}
+
+function refreshLiveCount(){
+  // Demo: show live-ish queue count
+  const count=Math.floor(Math.random()*5)+2;
+  document.getElementById('queueCount').textContent=count;
+  document.getElementById('queueWait').textContent='~'+(count*8)+' mins estimated wait';
+}
+
+async function joinQueue(){
+  const name=document.getElementById('qName').value.trim();
+  const mob=document.getElementById('qMobile').value.trim();
+  if(!name){document.getElementById('qName').style.borderColor='var(--red)';document.getElementById('qName').focus();return;}
+  if(!mob){document.getElementById('qMobile').style.borderColor='var(--red)';document.getElementById('qMobile').focus();return;}
+  if(!qSelSvc){alert('Please choose a service');return;}
+  const ref='Q'+Math.floor(Math.random()*900+100);
+  const pos=parseInt(document.getElementById('queueCount').textContent)+1;
+  try{
+    await sbq('POST','/rest/v1/book_queue',{
+      id:ref,venue:VENUE,
+      customer_name:name,customer_mobile:mob,
+      service_name:qSelSvc,
+      position:pos,status:'waiting',
+      marketing_opt_in:qOptIn
+    });
+  }catch(e){console.error(e);}
+  document.getElementById('qPos').textContent=pos;
+  document.getElementById('qPosName').textContent=name;
+  document.getElementById('qPosWait').textContent='Estimated wait: ~'+(pos*8)+' minutes';
+  document.getElementById('qPosSvc').textContent=qSelSvc;
+  document.getElementById('qPosTime').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('qPosRef').textContent=ref;
+  document.getElementById('qPosMob').textContent=mob;
+  document.getElementById('queueLanding').classList.remove('on');
+  document.getElementById('queuePosition').classList.add('on');
+}
+
+function leaveQueue(){document.getElementById('queuePosition').classList.remove('on');goRoles();}
+
+// ADMIN
+function adminTab(tab){
+  document.querySelectorAll('.an-tab').forEach((t,i)=>t.classList.toggle('on',['queue','bookings','customers','marketing'][i]===tab));
+  loadAdminTab(tab);
+}
+
+async function loadAdminTab(tab){
+  const body=document.getElementById('adminBody');body.innerHTML='<div style="padding:40px;text-align:center;color:var(--mut);font-size:.85rem">Loading…</div>';
+  if(tab==='queue'){
+    // Demo queue data
+    const people=[
+      {pos:1,name:'James T.',svc:'Skin Fade',joined:'9:15am',ref:'Q101'},
+      {pos:2,name:'Michael R.',svc:'Gents Cut',joined:'9:22am',ref:'Q102'},
+      {pos:3,name:'Ethan P.',svc:'Beard Trim',joined:'9:31am',ref:'Q103'},
+    ];
+    body.innerHTML='<div class="stat-grid"><div class="stat-card"><div class="sc-val">3</div><div class="sc-lbl">In queue now</div></div><div class="stat-card"><div class="sc-val">~24m</div><div class="sc-lbl">Avg wait today</div></div><div class="stat-card"><div class="sc-val">14</div><div class="sc-lbl">Served today</div></div><div class="stat-card"><div class="sc-val">£196</div><div class="sc-lbl">Revenue today</div></div></div>';
+    const ql=document.createElement('div');ql.className='queue-live';
+    ql.innerHTML='<div class="ql-live-hdr"><div class="ql-live-title">Live queue</div><div class="ql-live-count">3 waiting</div></div>';
+    people.forEach(p=>{
+      const row=document.createElement('div');row.className='queue-person';
+      row.innerHTML='<div class="qp-num">'+p.pos+'</div><div class="qp-info"><div class="qp-pname">'+p.name+'</div><div class="qp-psvc">'+p.svc+' · joined '+p.joined+'</div></div><div class="qp-time-badge">'+p.ref+'</div><div class="qp-actions"><button class="qp-btn qp-btn-next">Next ✓</button><button class="qp-btn qp-btn-rm">✕</button></div>';
+      ql.appendChild(row);
+    });
+    body.appendChild(ql);
+  }else if(tab==='bookings'){
+    const appts=[
+      {name:'Daniel K.',time:'10:00am',svc:'Cut & Beard Combo',barber:'Connor',status:'confirmed'},
+      {name:'Ryan M.',time:'10:50am',svc:'Skin Fade',barber:'Jay',status:'confirmed'},
+      {name:'Aaron H.',time:'11:30am',svc:'Gents Cut',barber:'Marcus',status:'confirmed'},
+      {name:'Luke P.',time:'12:00pm',svc:'Hot Towel Shave',barber:'Connor',status:'completed'},
+    ];
+    const today=new Date();
+    body.innerHTML='<div style="font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:12px">Today — '+DAYS[today.getDay()]+' '+today.getDate()+' '+MONTHS[today.getMonth()]+'</div>';
+    appts.forEach(a=>{
+      const div=document.createElement('div');div.className='appt-item';
+      div.innerHTML='<div class="ai-head"><div class="ai-name">'+a.name+'</div><div class="ai-time">'+a.time+'</div></div><div class="ai-detail">'+a.svc+' · '+a.barber+'</div><span class="ai-status '+a.status+'">'+a.status+'</span>';
+      body.appendChild(div);
+    });
+  }else if(tab==='customers'){
+    const custs=[
+      {name:'James T.',mob:'07700 ***124',opt:true},
+      {name:'Daniel K.',mob:'07811 ***209',opt:true},
+      {name:'Michael R.',mob:'07900 ***331',opt:false},
+      {name:'Ryan M.',mob:'07712 ***445',opt:true},
+      {name:'Aaron H.',mob:'07623 ***019',opt:false},
+      {name:'Luke P.',mob:'07541 ***882',opt:true},
+    ];
+    body.innerHTML='<div class="stat-grid"><div class="stat-card"><div class="sc-val">'+custs.length+'</div><div class="sc-lbl">Total customers</div></div><div class="stat-card"><div class="sc-val">'+custs.filter(c=>c.opt).length+'</div><div class="sc-lbl">Marketing opt-in</div></div></div>';
+    custs.forEach(c=>{
+      const div=document.createElement('div');div.className='cust-item';
+      div.innerHTML='<div class="ci-name">'+c.name+'</div><div class="ci-detail">'+c.mob+'</div>'+(c.opt?'<div class="ci-opt">📣 Opted in</div>':'');
+      body.appendChild(div);
+    });
+  }else{
+    body.innerHTML='<div class="mktg-locked"><div class="ml-icon">📣</div><div class="ml-title">Customer Marketing</div><div class="ml-desc">Send exclusive deals, last-minute slot alerts and new barber announcements directly to your opted-in customers by SMS.</div><div class="ml-badge">✨ Coming Soon</div></div>';
+  }
+}
+
+// INIT
+buildQServices();
+(function(){
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||!!window.navigator.standalone;
+  if(standalone)showMode();else setScreen('roleScreen');
+})();
+</script>
+</body>
+</html>
